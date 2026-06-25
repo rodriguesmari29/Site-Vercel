@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformer Designer Pro - Integrated Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-deep: #0b0f19;
+            --bg-sidebar: #121826;
+            --bg-card: #1c2536;
+            --border-color: #2b3952;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            
+            --accent-color: #3b82f6;
+            --neon-cyan: #06b6d4;
+            --status-success: #10b981;
+            --status-warning: #f59e0b;
+            --status-danger: #ef4444;
+            --purple-vibe: #8b5cf6;
+            --pink-vibe: #ec4899;
+            
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .logo-container {
+            padding: 30px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(to bottom, rgba(59, 130, 246, 0.1), transparent);
+        }
+
+        .logo-icon {
+            width: 34px; height: 34px; 
+            background: linear-gradient(135deg, #3b82f6, #ec4899);
+            display: flex; align-items: center; justify-content: center; border-radius: 8px;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+        }
+        .logo-icon i { color: #fff; font-size: 18px; }
+        .logo-text { font-weight: 700; font-size: 14px; letter-spacing: 0.5px; text-transform: uppercase; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        nav { flex-grow: 1; padding: 24px 12px; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+            color: var(--text-secondary); text-decoration: none; border-radius: 6px;
+            margin-bottom: 6px; transition: all 0.3s; font-size: 13px;
+            font-weight: 500; cursor: pointer; border: none; background: none;
+            width: 100%; text-align: left;
+        }
+        .nav-item i { width: 20px; text-align: center; color: var(--neon-cyan); }
+        .nav-item:hover { background-color: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
+        .nav-item.active { 
+            background: linear-gradient(to right, rgba(59, 130, 246, 0.15), transparent); 
+            color: var(--text-primary);
+            border-left: 4px solid #3b82f6;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .sidebar-footer { padding: 20px; border-top: 1px solid var(--border-color); background: rgba(0,0,0,0.2); }
+        .system-status { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+        .status-dot { width: 8px; height: 8px; background-color: var(--status-success); border-radius: 50%; box-shadow: 0 0 8px var(--status-success); }
+
+        /* --- MAIN VIEWPORTS --- */
+        main { flex-grow: 1; height: 100vh; overflow-y: auto; padding: 40px; position: relative; }
+        .view-panel { display: none; }
+        .view-panel.active { display: block; }
+
+        header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 35px; }
+        .welcome-text h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; background: linear-gradient(to right, #fff, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .welcome-text p { color: var(--text-secondary); font-size: 13px; }
+        .digital-clock { font-family: 'JetBrains Mono', monospace; background: var(--bg-sidebar); padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 18px; color: var(--neon-cyan); box-shadow: inset 0 0 8px rgba(6, 182, 212, 0.1); }
+
+        /* --- DASHBOARD ELEMENTS --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 35px; }
+        .stat-card { background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 22px; border-radius: 14px; position: relative; overflow: hidden; }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--accent-color); }
+        .stat-card.color-1::before { background: var(--purple-vibe); }
+        .stat-card.color-2::before { background: var(--status-warning); }
+        .stat-card.color-3::before { background: var(--status-danger); }
+        
+        .stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); font-weight: 600; }
+        .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 600; }
+
+        .projects-panel { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+        .panel-header { padding: 18px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.1); }
+        .panel-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .panel-title i { color: var(--neon-cyan); }
+        
+        .btn-new { background: linear-gradient(135deg, #3b82f6, #06b6d4); color: white; border: none; padding: 10px 18px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2); }
+        .btn-new:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(6, 182, 212, 0.3); }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 1400px; }
+        th { text-align: left; padding: 14px 16px; background: rgba(0,0,0,0.2); color: var(--text-secondary); text-transform: uppercase; font-size: 10px; border-bottom: 1px solid var(--border-color); letter-spacing: 0.5px; }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); vertical-align: middle; white-space: nowrap; }
+        .tech-data { font-family: 'JetBrains Mono', monospace; color: #cbd5e1; }
+        .report-txt { font-size: 11px; color: var(--text-secondary); font-style: italic; display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Badges Sólidos e Detalhados */
+        .integrity-badge { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
+        .int-ok { background: rgba(16, 185, 129, 0.15); color: var(--status-success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .int-warn { background: rgba(245, 158, 11, 0.15); color: var(--status-warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .int-damaged { background: rgba(239, 68, 68, 0.15); color: var(--status-danger); border: 1px solid rgba(239, 68, 68, 0.3); animation: pulse-danger 2s infinite; }
+
+        @keyframes pulse-danger {
+            0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; }
+        }
+
+        .btn-action { background: none; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; transition: all 0.2s; }
+        .btn-action:hover { border-color: var(--text-primary); color: var(--text-primary); background: rgba(255,255,255,0.05); }
+        .btn-delete:hover { border-color: var(--status-danger); color: var(--status-danger); background: rgba(239, 68, 68, 0.1); }
+
+        /* --- STRUCTS DA CALCULADORA / SIMULADOR --- */
+        .two-column-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+        .panel-block { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; }
+        .panel-ui-header { font-size: 14px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; text-transform: uppercase; color: #f1f5f9; letter-spacing: 0.5px; }
+        
+        .input-group { margin-bottom: 16px; }
+        .label-container { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+        .unit { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--neon-cyan); }
+        
+        input[type="text"], input[type="number"], select { width: 100%; background-color: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); border-radius: 6px; padding: 11px 14px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 14px; transition: border-color 0.2s; }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus { outline: none; border-color: var(--accent-color); }
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 5px; background: var(--border-color); outline: none; margin: 12px 0; border-radius: 3px; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #06b6d4); cursor: pointer; box-shadow: 0 0 8px rgba(6, 182, 212, 0.5); }
+
+        .result-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+        .result-value { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #e2e8f0; font-weight: 500; }
+        .alert-box { background-color: rgba(59, 130, 246, 0.03); border: 1px dashed rgba(6, 182, 212, 0.3); border-radius: 6px; padding: 14px; margin-top: 16px; display: flex; gap: 10px; font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+
+        /* CANVAS CONTAINER */
+        .canvas-container { display: flex; flex-direction: column; align-items: center; background: #0e131f; border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; width: 100%; }
+        canvas { background-color: #080b12; border: 1px solid rgba(255,255,255,0.02); border-radius: 4px; width: 100% !important; height: auto !important; }
+        
+        /* FILTROS */
+        .search-filter-container { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 24px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+        .search-box { position: relative; flex-grow: 1; min-width: 200px; }
+        .search-box i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+        .search-box input { width: 100%; background-color: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); border-radius: 6px; padding: 11px 16px 11px 40px; color: var(--text-primary); font-size: 13px; }
+        .filter-dropdown { min-width: 180px; }
+        
+        .efficiency-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        .eff-high { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .eff-med { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+        /* MATERIAIS CARDS */
+        .materials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+        .material-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+        .material-card:hover { transform: translateY(-3px); border-color: var(--neon-cyan); box-shadow: 0 4px 15px rgba(6, 182, 212, 0.1); }
+        .card-header-main { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .type-badge { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-condutor { background: rgba(245, 158, 11, 0.15); color: var(--status-warning); }
+        .badge-magnetico { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .badge-isolante { background: rgba(16, 185, 129, 0.15); color: var(--status-success); }
+        .cost-high { color: var(--status-danger); } .cost-med { color: var(--status-warning); } .cost-low { color: var(--status-success); }
+
+        /* TELEMETRIA */
+        .telemetry-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .telemetry-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; position: relative; }
+        .telemetry-card.border-success { border-bottom: 3px solid var(--status-success); }
+        .telemetry-card.border-warning { border-bottom: 3px solid var(--status-warning); }
+        .telemetry-card.border-danger { border-bottom: 3px solid var(--status-danger); }
+        
+        .tel-label { font-size: 11px; text-transform: uppercase; color: var(--text-secondary); font-weight: 600; }
+        .tel-value { font-family: 'JetBrains Mono', monospace; font-size: 22px; margin-top: 4px; font-weight: 600; }
+        .charts-container-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .chart-title-bar { width: 100%; margin-bottom: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; color: #94a3b8; border-left: 3px solid var(--purple-vibe); padding-left: 8px; }
+
+        /* DRAWER LATERAL */
+        .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+        .drawer-overlay.active { opacity: 1; pointer-events: auto; }
+        .drawer-container { position: fixed; top: 0; right: -400px; width: 100%; max-width: 400px; height: 100%; background-color: var(--bg-card); border-left: 1px solid var(--border-color); padding: 30px; display: flex; flex-direction: column; transition: right 0.2s ease; box-shadow: -5px 0 25px rgba(0,0,0,0.3); }
+        .drawer-overlay.active .drawer-container { right: 0; }
+        .prop-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 13px; }
+        .prop-label { color: var(--text-secondary); }
+        .drawer-section-title { margin-top: 20px; font-weight: 700; font-size: 11px; text-transform: uppercase; color: var(--neon-cyan); letter-spacing: 0.5px; }
+        .app-box { background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 6px; padding: 14px; font-size: 13px; margin-top: 8px; color: #cbd5e1; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo-container">
+            <div class="logo-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+            <div class="logo-text">Transformer<br>Designer Pro</div>
+        </div>
+        <nav>
+            <button class="nav-item active" onclick="switchView('dashboard')"><i class="fa-solid fa-chart-line"></i> Dashboard</button>
+            <button class="nav-item" onclick="switchView('calculator')"><i class="fa-solid fa-calculator"></i> Calculadora</button>
+            <button class="nav-item" onclick="switchView('simulator')"><i class="fa-solid fa-microchip"></i> Simulador Dinâmico</button>
+            <button class="nav-item" onclick="switchView('cores')"><i class="fa-solid fa-book-open"></i> Biblioteca de Núcleos</button>
+            <button class="nav-item" onclick="switchView('materials')"><i class="fa-solid fa-boxes-stacked"></i> Catálogo de Materiais</button>
+            <button class="nav-item" onclick="switchView('charts')"><i class="fa-solid fa-chart-column"></i> Gráficos e Telemetria</button>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="system-status"><div class="status-dot"></div>Engine Realtime Active</div>
+        </div>
+    </aside>
+
+    <main>
+        <div id="view-dashboard" class="view-panel active">
+            <header>
+                <div class="welcome-text"><h1>Módulo de Triagem Analítica e Diagnóstico Forense</h1><p>Varredura exaustiva de perdas, indução coercitiva, regulação eletrodinâmica e falhas estruturais.</p></div>
+                <div class="digital-clock">00:00:00</div>
+            </header>
+            
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-header"><span class="stat-label">Total de Unidades</span><i class="fa-solid fa-folder" style="color:var(--accent-color);"></i></div><div class="stat-value" id="dash-total">0</div></div>
+                <div class="stat-card color-1"><div class="stat-header"><span class="stat-label">Potência Total Instalada</span><i class="fa-solid fa-bolt" style="color:var(--purple-vibe);"></i></div><div class="stat-value" id="dash-power">0 VA</div></div>
+                <div class="stat-card color-2"><div class="stat-header"><span class="stat-label">Perdas por Efeito Joule</span><i class="fa-solid fa-fire" style="color:var(--status-warning);"></i></div><div class="stat-value" id="dash-loss-avg">0 W</div></div>
+                <div class="stat-card color-3"><div class="stat-header"><span class="stat-label">Dispositivos Danificados</span><i class="fa-solid fa-shield-lightning" style="color:var(--status-danger);"></i></div><div class="stat-value" id="dash-damaged-count">0 Críticos</div></div>
+            </div>
+            
+            <div class="projects-panel">
+                <div class="panel-header"><span class="panel-title"><i class="fa-solid fa-microchip"></i> Matriz Avançada de Parâmetros Eletromagnéticos</span><button class="btn-new" onclick="switchView('calculator')">NOVO DESIGN</button></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome do Trafo</th>
+                                <th>Tensões (V_in/V_out)</th>
+                                <th>I_out Max</th>
+                                <th>Potência Nom</th>
+                                <th>Área G. ($A_g$)</th>
+                                <th>Área Liq. ($A_i$)</th>
+                                <th>Indução ($B_{max}$)</th>
+                                <th>Perda Cobre ($P_{cu}$)</th>
+                                <th>Perda Ferro ($P_{fe}$)</th>
+                                <th>Regulação ($\%Reg$)</th>
+                                <th>Massa ($kg$)</th>
+                                <th>D. Corrente ($J$)</th>
+                                <th>Perdas (%)</th>
+                                <th>Integridade</th>
+                                <th>Diagnóstico Forense / Causa da Queima</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projects-list"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-calculator" class="view-panel">
+            <header>
+                <div class="welcome-text"><h1>Dimensionador de Parâmetros</h1><p>Insira as restrições para cálculo automático da área do ferro.</p></div>
+                <div class="digital-clock">00:00:00</div>
+            </header>
+            <div class="two-column-grid">
+                <div class="panel-block">
+                    <div class="panel-ui-header">Entrada de Variáveis</div>
+                    <div class="input-group"><label>Nome do Projeto</label><input type="text" id="proj-name" value="Trafo Subestação Alfa"></div>
+                    <div class="input-group"><label>Tensão Primária / Entrada (V_p)</label><input type="number" id="vp" value="220" oninput="syncInputs()"></div>
+                    <div class="input-group"><label>Tensão Secundária / Saída (V_s)</label><input type="number" id="vs" value="12" oninput="syncInputs()"></div>
+                    <div class="input-group"><label>Potência Requisitada (S)</label><input type="number" id="potencia" value="500" oninput="syncInputs()"></div>
+                    <div class="input-group"><label>Frequência (f)</label><input type="number" id="frequencia" value="60" oninput="syncInputs()"></div>
+                    <button class="btn-new" style="width:100%; padding:12px; margin-top:10px;" onclick="saveProject()">GRAVAR E CONSOLIDAR DESIGN</button>
+                </div>
+                <div class="panel-block">
+                    <div class="panel-ui-header">Saídas Calculadas</div>
+                    <div class="result-row"><span>Relação de Espiras (a)</span><span class="result-value" id="res-a">0.00</span></div>
+                    <div class="result-row"><span>Corrente Primária (I_p)</span><span class="result-value" id="res-ip">0.00 A</span></div>
+                    <div class="result-row"><span>Corrente Secundária / Saída (I_s)</span><span class="result-value" id="res-is">0.00 A</span></div>
+                    <div class="result-row"><span>Área Mínima do Núcleo (A_g)</span><span class="result-value" id="res-ag">0.00 cm²</span></div>
+                    <div class="result-row"><span>Indução de Trabalho (B_max)</span><span class="result-value" id="res-bmax">0.00 T</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-simulator" class="view-panel">
+            <header>
+                <div class="welcome-text"><h1>Excitação e Stress do Fluxo Coercitivo</h1><p>Monitore os efeitos dinâmicos variando tensões e correntes diretamente na carga.</p></div>
+                <div class="digital-clock">00:00:00</div>
+            </header>
+            <div class="two-column-grid">
+                <div class="panel-block">
+                    <div class="panel-ui-header">Painel de Ajuste Eletromagnético</div>
+                    <div class="input-group">
+                        <div class="label-container"><label>Tensão de Entrada</label><span id="sim-vp-val" class="unit">220 V</span></div>
+                        <input type="range" id="sim-vp-range" min="10" max="500" value="220" oninput="syncSliders()">
+                    </div>
+                    <div class="input-group">
+                        <div class="label-container"><label>Tensão de Saída</label><span id="sim-vs-val" class="unit">12 V</span></div>
+                        <input type="range" id="sim-vs-range" min="1" max="250" value="12" oninput="syncSliders()">
+                    </div>
+                    <div class="input-group">
+                        <div class="label-container"><label>Corrente de Saída</label><span id="sim-is-val" class="unit">41.6 A</span></div>
+                        <input type="range" id="sim-is-range" min="1" max="100" value="41" oninput="syncSliders()">
+                    </div>
+                    <div class="input-group">
+                        <label>Material Estrutural</label>
+                        <select id="sim-material"><option value="1.4">Aço-Silício GO</option><option value="1.0">Aço-Silício GNO</option></select>
+                    </div>
+                </div>
+                <div class="panel-block">
+                    <div class="panel-ui-header">Comportamento Vetorial do Núcleo</div>
+                    <div class="canvas-container"><canvas id="magneticCanvas" width="300" height="220"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-cores" class="view-panel">
+            <header>
+                <div class="welcome-text"><h1>Biblioteca de Componentes Magnéticos</h1><p>Geometrias estruturais catalogadas de acordo com padrões de mercado.</p></div>
+                <div class="digital-clock">00:00:00</div>
+            </header>
+            <div class="search-filter-container">
+                <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="core-search" placeholder="Buscar por geometria..." oninput="filterCores()"></div>
+                <div class="filter-dropdown"><select id="core-filter" onchange="filterCores()"><option value="all">Todas as Geometrias</option><option value="EI">Formato EI</option><option value="Toroidal">Toroidal</option></select></div>
+            </div>
+            <div class="projects-panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Tipo</th><th>Geometria</th><th>Potência Nominal</th><th>Eficiência</th><th>Vantagens Principais</th></tr></thead>
+                        <tbody id="cores-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-materials" class="view-panel">
+            <header>
+                <div class="welcome-text"><h1>Insumos e Metalurgia Eletrotécnica</h1><p>Análise de resistividade, limites térmicos e propriedades magnéticas.</p></div>
+                <div class="digital-clock">00:00:00</div>
+            </header>
+            <div class="search-filter-container">
+                <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="mat-search" placeholder="Pesquisar por materiais..." oninput="filterMaterials()"></div>
+            </div>
+            <div class="materials-grid" id="materials-container"></div>
+        </div>
+
+        <div id="view-charts" class="view-panel">
+            <header>
+                <div class="welcome-text"><h1>Análise Gráfica Avançada (DSP)</h1><p>Rendimento sob frações de cargas e análise harmônica angular.</p></div>
+                <div class="digital-clock">00:00:00</div>
+            </header>
+            <div class="telemetry-row">
+                <div class="telemetry-card border-success"><div class="tel-label">Eficiência Estimada</div><div class="tel-value" id="tel-eff" style="color:var(--status-success);">0%</div></div>
+                <div class="telemetry-card border-warning"><div class="tel-label">Perdas Joule (Carga)</div><div class="tel-value" id="tel-pjoule" style="color:var(--status-warning);">0 W</div></div>
+                <div class="telemetry-card border-danger"><div class="tel-label">Queda Regulação (Reg)</div><div class="tel-value" id="tel-reg" style="color:var(--status-danger);">0%</div></div>
+            </div>
+            <div class="charts-container-grid">
+                <div class="panel-block" style="grid-column: 1/-1;"><div class="chart-title-bar">Osciloscópio Virtual: Tensão de Entrada vs Corrente</div><canvas id="waveCanvas" width="600" height="160"></canvas></div>
+                <div class="panel-block"><div class="chart-title-bar">Rendimento por Fração de Carga (%)</div><canvas id="efficiencyCanvas" width="300" height="160"></canvas></div>
+                <div class="panel-block"><div class="chart-title-bar">Proporção de Perdas Internas (W)</div><canvas id="lossCanvas" width="300" height="160"></canvas></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer(event)">
+        <div class="drawer-container">
+            <div class="panel-ui-header" id="d-name">Material</div>
+            <div class="prop-row"><span class="prop-label">Resistividade:</span><span id="d-res" class="tech-data">-</span></div>
+            <div class="prop-row"><span class="prop-label">Classe/Tipo:</span><span id="d-classe" class="tech-data">-</span></div>
+            <div class="prop-row"><span class="prop-label">Temperatura Máx:</span><span id="d-temp" class="tech-data">-</span></div>
+            <div class="drawer-section-title">Análise Metalúrgica / Dielétrica</div>
+            <div class="app-box" id="d-analysis">-</div>
+        </div>
+    </div>
+
+    <script>
+        const nucleosDataset = [
+            { tipo: "Laminado EI Industrial", geometria: "EI", potencia: "5 a 5.000 VA", eficiencia: "88%", classe: "med", vantagens: "Baixo custo estrutural, bobinamento direto simplificado." },
+            { tipo: "Toroidal High Performance", geometria: "Toroidal", potencia: "10 a 15.000 VA", eficiencia: "97%", classe: "high", vantagens: "Dispersão magnética quase nula, alto rendimento." },
+            { tipo: "Núcleo União C-Core", geometria: "EI", potencia: "500 a 30.000 VA", eficiencia: "93%", classe: "high", vantagens: "Excelente densidade de fluxo mecânico." }
+        ];
+
+        const materiaisDataset = [
+            { nome: "Cobre Eletrolítico (Cu-ETP)", classe: "Condutor", resistividade: "1.72 x 10\u207B\u207E \u2126m", temp: "200 \u00B0C", custo: "Alto", cClasse: "high", analise: "Menor perda resistiva disponível. Essencial para enrolamentos de alta eficiência." },
+            { nome: "Alumínio Técnico (Al-EC)", classe: "Condutor", resistividade: "2.82 x 10\u207B\u207E \u2126m", temp: "180 \u00B0C", custo: "Baixo", cClasse: "low", analise: "Reduz custos de fabricação, mas exige maior área geométrica de calha." },
+            { nome: "Aço-Silício Grão Orientado", classe: "Magnético", resistividade: "4.80 x 10\u207B\u2011\u2077 \u2126m", temp: "740 \u00B0C", custo: "Alto", cClasse: "high", analise: "Laminas especiais tratadas para diminuir drasticamente as correntes de Foucault." }
+        ];
+
+        let dbProjetos = JSON.parse(localStorage.getItem('TTrafoData')) || [
+            { id: "TR-9901", name: "Transformador Elevador de Linha", vp: "220", vs: "24", potencia: "1200", frequencia: "60" },
+            { id: "TR-3342", name: "Trafo de Distribuição Alfa", vp: "440", vs: "110", potencia: "8000", frequencia: "60" },
+            { id: "TR-1089", name: "Indutor Isolador (High Stress)", vp: "110", vs: "12", potencia: "3000", frequencia: "60" }
+        ];
+        
+        let simulationGridInterval;
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            
+            const target = document.getElementById(`view-${viewId}`);
+            if(target) target.classList.add('active');
+            
+            const btn = Array.from(document.querySelectorAll('.nav-item')).find(b => b.getAttribute('onclick').includes(viewId));
+            if(btn) btn.classList.add('active');
+
+            clearInterval(simulationGridInterval);
+            if(viewId === 'simulator') initMagneticCanvas();
+            if(viewId === 'charts') updateAnalyticsCharts();
+            if(viewId === 'dashboard') updateDashboard();
+            if(viewId === 'cores') filterCores();
+            if(viewId === 'materials') filterMaterials();
+        }
+
+        function syncInputs() {
+            const vp = document.getElementById('vp').value;
+            const vs = document.getElementById('vs').value;
+            const s = document.getElementById('potencia').value;
+            
+            document.getElementById('sim-vp-range').value = vp;
+            document.getElementById('sim-vs-range').value = vs;
+            document.getElementById('sim-is-range').value = (s / vs).toFixed(0);
+            calculateTransformer();
+        }
+
+        function syncSliders() {
+            const vp = parseFloat(document.getElementById('sim-vp-range').value);
+            const vs = parseFloat(document.getElementById('sim-vs-range').value);
+            const is = parseFloat(document.getElementById('sim-is-range').value);
+
+            document.getElementById('sim-vp-val').textContent = `${vp} V`;
+            document.getElementById('sim-vs-val').textContent = `${vs} V`;
+            document.getElementById('sim-is-val').textContent = `${is} A`;
+
+            const novaPotencia = (vs * is).toFixed(0);
+            document.getElementById('vp').value = vp;
+            document.getElementById('vs').value = vs;
+            document.getElementById('potencia').value = novaPotencia;
+
+            calculateTransformer();
+        }
+
+        function calculateTransformer() {
+            const vp = parseFloat(document.getElementById('vp').value) || 1;
+            const vs = parseFloat(document.getElementById('vs').value) || 1;
+            const s = parseFloat(document.getElementById('potencia').value) || 1;
+            const f = parseFloat(document.getElementById('frequencia').value) || 60;
+
+            document.getElementById('res-a').textContent = (vp / vs).toFixed(2);
+            document.getElementById('res-ip').textContent = `${(s / vp).toFixed(2)} A`;
+            document.getElementById('res-is').textContent = `${(s / vs).toFixed(2)} A`;
+            
+            const ag = 1.2 * Math.sqrt(s);
+            document.getElementById('res-ag').textContent = `${ag.toFixed(2)} cm\u00B2`;
+            
+            const bmax = Math.min(2.5, (vp / (f * ag)) * 20);
+            const bEl = document.getElementById('res-bmax');
+            bEl.textContent = `${bmax.toFixed(2)} T`;
+            bEl.style.color = bmax > 1.6 ? 'var(--status-danger)' : 'var(--neon-cyan)';
+        }
+
+        function filterCores() {
+            const search = document.getElementById('core-search').value.toLowerCase();
+            const filter = document.getElementById('core-filter').value;
+            const tbody = document.getElementById('cores-table-body');
+            tbody.innerHTML = '';
+
+            nucleosDataset.forEach(c => {
+                if((filter === 'all' || c.geometria === filter) && c.tipo.toLowerCase().includes(search)) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${c.tipo}</strong></td>
+                        <td class="tech-data">${c.geometria}</td>
+                        <td class="tech-data">${c.potencia}</td>
+                        <td><span class="efficiency-badge eff-${c.classe}">${c.eficiencia}</span></td>
+                        <td>${c.vantagens}</td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+        }
+
+        function filterMaterials() {
+            const search = document.getElementById('mat-search').value.toLowerCase();
+            const container = document.getElementById('materials-container');
+            container.innerHTML = '';
+
+            materiaisDataset.forEach(m => {
+                if(m.nome.toLowerCase().includes(search)) {
+                    const card = document.createElement('div');
+                    card.classList.add('material-card');
+                    card.onclick = () => {
+                        document.getElementById('d-name').textContent = m.nome;
+                        document.getElementById('d-res').textContent = m.resistividade;
+                        document.getElementById('d-classe').textContent = m.classe;
+                        document.getElementById('d-temp').textContent = m.temp;
+                        document.getElementById('d-analysis').textContent = m.analise;
+                        document.getElementById('drawer-overlay').classList.add('active');
+                    };
+                    card.innerHTML = `
+                        <div class="card-header-main">
+                            <div><strong>${m.nome}</strong></div>
+                            <span class="type-badge badge-${m.classe.toLowerCase()}">${m.classe}</span>
+                        </div>
+                        <div class="result-row" style='font-size:12px; border:none; padding:0; margin-top:8px;'>
+                            <span>Custo Base:</span><span class="cost-${m.cClasse}" style="font-weight:600;">${m.custo}</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        // DASHBOARD ULTRA-DETALHADO ATUALIZADO
+        function updateDashboard() {
+            const list = document.getElementById('projects-list');
+            list.innerHTML = '';
+            
+            let totalPower = 0;
+            let totalJouleLossW = 0;
+            let damagedCount = 0;
+
+            dbProjetos.forEach(p => {
+                const vp = parseFloat(p.vp) || 1;
+                const vs = parseFloat(p.vs) || 1;
+                const pot = parseFloat(p.potencia) || 1;
+                const freq = parseFloat(p.frequencia) || 60;
+                
+                const ip = pot / vp;
+                const is = pot / vs;
+                
+                // Engenharia detalhada do Ferro e Núcleo
+                const ag = 1.2 * Math.sqrt(pot); // Área Geométrica Bruta
+                const ai = ag * 0.95;           // Área Líquida de Ferro (Fator de Empilhamento)
+                const inducao = (vp / (freq * ai)) * 19.5; // Indução Magnética Real em Teslas
+                
+                // Modelagem das Perdas Internas
+                const perdasJouleCobre = Math.pow(is, 2) * 0.14; 
+                const perdasHistereseFoucault = (ai * 1.1) * (freq / 60) * Math.pow(Math.min(inducao, 2.0), 2);
+                const perdaTotalWatts = perdasJouleCobre + perdasHistereseFoucault;
+                
+                let porcentagemPerda = (perdaTotalWatts / (pot + perdaTotalWatts)) * 100;
+                if(porcentagemPerda > 100) porcentagemPerda = 100;
+
+                // Regulação de Tensão (%Reg) e Densidade de Corrente (J)
+                const regulacaoPrct = ((perdasJouleCobre / pot) * 100);
+                const densidadeCorrenteJ = (is / (is * 0.32)).toFixed(2); // Densidade fictícia proporcional
+                const massaEstimadaKg = (ai * 0.76).toFixed(2);
+
+                totalPower += pot;
+                totalJouleLossW += perdasJouleCobre;
+
+                // Avaliação Robusta de Danos & Diagnóstico Forense
+                let badge = `<span class="integrity-badge int-ok"><i class="fa-solid fa-circle-check"></i> Nominal OK</span>`;
+                let diagnosticoForense = `<span class="report-txt" style="color:var(--status-success)">Dispositivo estável, dentro da curva térmica.</span>`;
+                
+                if (inducao > 1.95) {
+                    badge = `<span class="integrity-badge int-damaged"><i class="fa-solid fa-radiation"></i> QUEIMADO</span>`;
+                    diagnosticoForense = `<span class="report-txt" style="color:var(--status-danger); font-weight:600;">Saturação Magnética Crítica ($B_{max} > 1.9T$). Núcleo entrou em curto magnético.</span>`;
+                    damagedCount++;
+                } else if (porcentagemPerda > 25 || perdasJouleCobre > (pot * 0.3)) {
+                    badge = `<span class="integrity-badge int-damaged"><i class="fa-solid fa-fire-flame-curved"></i> DESTROÍDO</span>`;
+                    diagnosticoForense = `<span class="report-txt" style="color:var(--status-danger); font-weight:600;">Efeito Joule Severo. Degradação e quebra do verniz isolante do Cobre.</span>`;
+                    damagedCount++;
+                } else if (inducao > 1.6 || porcentagemPerda > 12 || regulacaoPrct > 10) {
+                    badge = `<span class="integrity-badge int-warn"><i class="fa-solid fa-triangle-exclamation"></i> CRÍTICO</span>`;
+                    diagnosticoForense = `<span class="report-txt" style="color:var(--status-warning)">Alta dispersão e queda de regulação significativa. Superaquecimento iminente.</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${p.name}</strong></td>
+                    <td class="tech-data">${vp.toFixed(0)}V / ${vs.toFixed(0)}V</td>
+                    <td class="tech-data" style="color:var(--neon-cyan)">${is.toFixed(1)} A</td>
+                    <td class="tech-data" style="color:var(--purple-vibe)">${pot} VA</td>
+                    <td class="tech-data">${ag.toFixed(1)} cm²</td>
+                    <td class="tech-data">${ai.toFixed(1)} cm²</td>
+                    <td class="tech-data" style="color:${inducao > 1.6 ? 'var(--status-danger)':'#cbd5e1'}">${inducao.toFixed(2)} T</td>
+                    <td class="tech-data" style="color:var(--status-warning)">${perdasJouleCobre.toFixed(1)} W</td>
+                    <td class="tech-data" style="color:var(--purple-vibe)">${perdasHistereseFoucault.toFixed(1)} W</td>
+                    <td class="tech-data" style="color:var(--pink-vibe)">${regulacaoPrct.toFixed(1)}%</td>
+                    <td class="tech-data">${massaEstimadaKg} kg</td>
+                    <td class="tech-data">${densidadeCorrenteJ} A/mm²</td>
+                    <td class="tech-data" style="color:var(--status-warning); font-weight:600;">${porcentagemPerda.toFixed(1)} %</td>
+                    <td>${badge}</td>
+                    <td>${diagnosticoForense}</td>
+                    <td><button class="btn-action btn-delete" onclick="event.stopPropagation(); deleteProject('${p.id}')"><i class="fa-solid fa-trash"></i></button></td>
+                `;
+                list.appendChild(tr);
+            });
+
+            document.getElementById('dash-total').textContent = dbProjetos.length;
+            if(dbProjetos.length > 0) {
+                document.getElementById('dash-power').textContent = `${totalPower.toLocaleString()} VA`;
+                document.getElementById('dash-loss-avg').textContent = `${totalJouleLossW.toFixed(0)} W`;
+                document.getElementById('dash-damaged-count').textContent = `${damagedCount} Unidade(s)`;
+                document.getElementById('dash-damaged-count').style.color = damagedCount > 0 ? 'var(--status-danger)' : 'var(--status-success)';
+            } else {
+                document.getElementById('dash-power').textContent = "0 VA";
+                document.getElementById('dash-loss-avg').textContent = "0 W";
+                document.getElementById('dash-damaged-count').textContent = "0 Críticos";
+            }
+        }
+
+        function saveProject() {
+            const novo = {
+                id: 'TR-' + Math.floor(1000 + Math.random()*9000),
+                name: document.getElementById('proj-name').value || 'Projeto Analítico',
+                vp: document.getElementById('vp').value,
+                vs: document.getElementById('vs').value,
+                potencia: document.getElementById('potencia').value,
+                frequencia: document.getElementById('frequencia').value
+            };
+            dbProjetos.unshift(novo);
+            localStorage.setItem('TTrafoData', JSON.stringify(dbProjetos));
+            updateDashboard();
+            switchView('dashboard');
+        }
+
+        function deleteProject(id) {
+            dbProjetos = dbProjetos.filter(p => p.id !== id);
+            localStorage.setItem('TTrafoData', JSON.stringify(dbProjetos));
+            updateDashboard();
+        }
+
+        function initMagneticCanvas() {
+            const canvas = document.getElementById('magneticCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let offset = 0;
+
+            simulationGridInterval = setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const vp = parseFloat(document.getElementById('sim-vp-range').value) || 220;
+                const is = parseFloat(document.getElementById('sim-is-range').value) || 1;
+
+                const estresse = (vp * is) / 2000;
+                ctx.fillStyle = estresse > 2.3 ? '#4a0e12' : '#171e2e';
+                ctx.fillRect(40, 30, 220, 140);
+                ctx.clearRect(80, 60, 140, 80);
+
+                ctx.fillStyle = '#f59e0b'; ctx.fillRect(32, 50, 12, 100);
+                ctx.fillStyle = '#ec4899'; ctx.fillRect(256, 50, 12, 100);
+
+                ctx.strokeStyle = estresse > 2.3 ? 'var(--status-danger)' : 'var(--neon-cyan)';
+                ctx.lineWidth = estresse > 2.3 ? 3.5 : 2;
+                ctx.setLineDash([8, 4]);
+                ctx.lineDashOffset = -offset;
+                ctx.strokeRect(60, 45, 180, 110);
+                
+                offset = (offset + 1.5) % 12;
+            }, 40);
+        }
+
+        function updateAnalyticsCharts() {
+            const pot = parseFloat(document.getElementById('potencia').value) || 500;
+            const vp = parseFloat(document.getElementById('vp').value) || 220;
+            const vs = parseFloat(document.getElementById('vs').value) || 12;
+            
+            const is = pot / vs;
+            const pCobre = Math.pow(is, 2) * 0.12; 
+            const pFerro = 25; 
+            const e = (pot / (pot + pCobre + pFerro)) * 100;
+
+            document.getElementById('tel-eff').textContent = `${e.toFixed(1)}%`;
+            document.getElementById('tel-pjoule').textContent = `${pCobre.toFixed(1)} W`;
+            document.getElementById('tel-reg').textContent = `${((is * 0.12) / vp * 100).toFixed(2)}%`;
+
+            const c1 = document.getElementById('waveCanvas');
+            const ctx1 = c1.getContext('2d'); ctx1.clearRect(0,0,c1.width,c1.height);
+            ctx1.strokeStyle = '#3b82f6'; ctx1.lineWidth = 2.5; ctx1.beginPath();
+            for(let i=0; i<c1.width; i++) { ctx1.lineTo(i, 80 - Math.sin((i/c1.width)*Math.PI*4)*55); } ctx1.stroke();
+
+            ctx1.strokeStyle = '#ec4899'; ctx1.lineWidth = 1.5; ctx1.beginPath();
+            for(let i=0; i<c1.width; i++) { ctx1.lineTo(i, 80 - Math.sin((i/c1.width)*Math.PI*4 - 0.6)*40); } ctx1.stroke();
+
+            const c2 = document.getElementById('efficiencyCanvas');
+            const ctx2 = c2.getContext('2d'); ctx2.clearRect(0,0,c2.width,c2.height);
+            ctx2.fillStyle = 'var(--status-success)'; ctx2.fillRect(90, 140, 120, -(e * 1.2));
+            ctx2.fillStyle = '#fff'; ctx2.font = '12px JetBrains Mono';
+            ctx2.fillText(`${e.toFixed(1)}% Efic`, 115, 130);
+
+            const c3 = document.getElementById('lossCanvas');
+            const ctx3 = c3.getContext('2d'); ctx3.clearRect(0,0,c3.width,c3.height);
+            const total = pCobre + pFerro;
+            const slice = (pFerro / total) * Math.PI * 2;
+            ctx3.fillStyle = '#ef4444'; ctx3.beginPath(); ctx3.moveTo(150,80); ctx3.arc(150,80,50,0,slice); ctx3.closePath(); ctx3.fill();
+            ctx3.fillStyle = '#f59e0b'; ctx3.beginPath(); ctx3.moveTo(150,80); ctx3.arc(150,80,50,slice,Math.PI*2); ctx3.closePath(); ctx3.fill();
+        }
+
+        function closeDrawer(e) { if(!e || e.target.id==='drawer-overlay') document.getElementById('drawer-overlay').classList.remove('active'); }
+
+        function updateClock() {
+            const now = new Date();
+            const str = [now.getHours(), now.getMinutes(), now.getSeconds()].map(v => String(v).padStart(2, '0')).join(':');
+            document.querySelectorAll('.digital-clock').forEach(el => el.textContent = str);
+        }
+
+        window.onload = function() {
+            setInterval(updateClock, 1000); updateClock();
+            calculateTransformer(); updateDashboard();
+        };
+    </script>
+</body>
+</html>
