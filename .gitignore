@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+.npm-cache/
+
+*.log
+dev-server.log
+dev-server.err
+
+.env
+.env.*
+!.env.example
